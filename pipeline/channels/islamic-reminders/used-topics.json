@@ -369,5 +369,19 @@
     "id": "quran-mx32t7ts",
     "pillar": "quran",
     "sourceKey": "2:153"
+  },
+  {
+    "date": "2026-12-01",
+    "title": "SubhanAllahi wa bihamdihi — 100-Count Dhikr",
+    "id": "dhikr-20261201",
+    "pillar": "dhikr",
+    "sourceKey": null
+  },
+  {
+    "date": "2026-12-01",
+    "title": "Do Not Lose Heart",
+    "id": "reminder-mx4zvpat",
+    "pillar": "reminder",
+    "sourceKey": "3:139"
   }
 ]
