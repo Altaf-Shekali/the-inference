@@ -340,6 +340,61 @@ ${
 - No markdown, no emojis in the narration.`;
 }
 
+const countWords = (text) => String(text || "").trim().split(/\s+/).filter(Boolean).length;
+
+function documentaryStoryIssues(script) {
+  const scenes = script?.scenes;
+  if (!Array.isArray(scenes)) return ["missing scenes array"];
+
+  const issues = [];
+  if (scenes.length < 12 || scenes.length > 16) {
+    issues.push(`scene count is ${scenes.length}; expected 12-16`);
+  }
+  if (scenes[0]?.type !== "hook") issues.push("first scene must be hook");
+  if (scenes[scenes.length - 1]?.type !== "outro") issues.push("last scene must be outro");
+
+  const narration = scenes.map((scene) => String(scene?.vo || "").trim());
+  const totalWords = narration.reduce((total, text) => total + countWords(text), 0);
+  if (totalWords < 600 || totalWords > 750) {
+    issues.push(`total narration is ${totalWords} words; expected 600-750`);
+  }
+
+  narration.forEach((text, index) => {
+    const words = countWords(text);
+    if (words < 35 || words > 65) {
+      issues.push(`scene ${index + 1} narration is ${words} words; expected 35-65`);
+    }
+    if (!text) {
+      issues.push(`scene ${index + 1} has no narration`);
+    }
+    if (!String(scenes[index]?.storyBeat || "").trim()) {
+      issues.push(`scene ${index + 1} has no specific storyBeat`);
+    }
+    const sentences = (text.match(/[^.!?।]+[.!?।]+|[^.!?।]+$/g) || []).filter((part) => part.trim());
+    if (sentences.length < 2 || sentences.length > 4) {
+      issues.push(`scene ${index + 1} has ${sentences.length} sentences; expected 2-4`);
+    }
+  });
+  return issues;
+}
+
+function documentaryStoryRepairPrompt({ script, meta, facts, langName, issues }) {
+  return (
+    `Rewrite this draft as a detailed, source-grounded ${langName} documentary script. The quality gate rejected it for these exact reasons:\n` +
+    `${issues.map((issue) => `- ${issue}`).join("\n")}\n\n` +
+    `HARD REQUIREMENTS:\n` +
+    `- Return 12-16 scenes total, first type "hook", last type "outro".\n` +
+    `- Total spoken narration must be 600-750 whitespace-separated words. Count the words; do not treat this as an approximate target.\n` +
+    `- Every scene must contain 35-65 words of "vo" in 2-4 natural ${langName} sentences, plus a specific "storyBeat" describing the one event shown.\n` +
+    `- Keep strict chronology. Give each scene one concrete action or development and explain its cause, consequence, and transition where supported. Do not retell the whole story in every scene or pad with generic reactions.\n` +
+    `- Audit every factual claim against the research below. Remove or qualify anything unsupported; preserve uncertainty. Never invent dialogue, motives, actions, names, dates, numbers, or causal explanations. If the sources cannot support a 600-word script, return {"reject":true,"reason":"..."} instead of padding or guessing.\n` +
+    `- Preserve useful visual fields, recurring people, and metadata where they remain accurate. Do not insert a mid-story CTA.\n` +
+    `Return JSON only in the same shape: {"script":{...},"meta":{...}}.\n\n` +
+    `RESEARCH (the only factual source):\n${String(facts).slice(0, 16000)}\n\n` +
+    `CURRENT DRAFT:\n${JSON.stringify({ script, meta })}`
+  );
+}
+
 /**
  * Gemini writes a full narrated video script + meta in `langName`, in the given
  * author persona. kind "true-story" = a real event; kind "concept" = a
@@ -406,7 +461,7 @@ export async function geminiNarrative({ persona, kind, langName, facts, category
     `RULES:\n` +
     `- Start with "hook", end with "outro"; ${midBeats} middle beats in STRICT CHRONOLOGICAL ORDER${!short && !isConcept ? ", with 12-16 scenes total for a full true story" : ""}. If using a "quote", it replaces one "point" beat. The scene array must itself be chronological after the opening hook; never place an outro, CTA, or later event in the middle.\n` +
     `- The HOOK scene MUST have its own spoken "vo" (the punchy opening hook line, spoken aloud) — NEVER leave the hook silent; it is the single most important line of narration.\n` +
-    `- Each "vo" is 2-4 natural spoken ${langName} sentences, written in ${disp}. TOTAL narration ~${words} words. Give each scene enough narration to explain its action, cause, and consequence; do not use vague filler or repeat the hook.\n` +
+    `- Each "vo" is 2-4 natural spoken ${langName} sentences, written in ${disp}. TOTAL narration ~${words} words. For a full true story, every scene MUST contain 35-65 whitespace-separated narration words (aim near 50), and the combined total must be 600-750; do not count on-screen text. Give each scene enough narration to explain its specific action, cause, consequence, and transition; do not use vague filler or repeat the hook.\n` +
     `${sceneVisualRules}` +
     `- On-screen text (headline/heading/sub/quote) is short and punchy, in ${disp}.\n` +
     (roman
@@ -419,20 +474,54 @@ export async function geminiNarrative({ persona, kind, langName, facts, category
     `- For reach, the description MUST end with a hashtag line STARTING with these exact tags: ${reach.hashtags} — then add 3-5 topic-specific hashtags. And "tags" MUST include these reach tags: ${reach.tags} — plus 8-12 specific topic tags.\n\n` +
     `"meta" = { "title":"<a clickable, VIRAL-style title in ${disp} — curiosity, a bold claim, or a number that makes people click>", "description":"<2-3 sentences in ${disp}, then a final line of hashtags beginning with ${reach.hashtags} + topic hashtags>", "tags":[the reach tags above + 8-12 specific topic tags], "thumbnail":{"badge":"${category.topicTag}","bigText":"<3-5 punchy words in ${disp}>","subText":"<short, in ${disp}>","accent":"${category.accent}","channelName":"${channelName}"} }`;
 
-  // Literary/dramatic prose occasionally breaks JSON escaping (an unescaped quote
-  // in a dramatic line) — one bad sample used to fail the whole channel for the
-  // day. Resample instead of dying on the first malformed response.
+  // Literary/dramatic prose occasionally breaks JSON escaping; resample malformed
+  // output, then repair or reject any valid JSON that does not meet the story bar.
+  let result;
   let lastErr;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const out = extractJson(await generate(user, { temperature: 0.92, system: persona, maxOutputTokens: 8192 }));
-      return { script: out.script || out, meta: out.meta || {} };
+      result = { script: out.script || out, meta: out.meta || {} };
+      break;
     } catch (e) {
       lastErr = e;
       console.warn(`   narrative attempt ${attempt} failed (${e.message}) — retrying`);
     }
   }
-  throw lastErr;
+  if (!result) throw lastErr;
+
+  if (kind === "true-story" && !short) {
+    let issues = documentaryStoryIssues(result.script);
+    for (let attempt = 1; issues.length && attempt <= 2; attempt++) {
+      console.warn(`   documentary quality gate rejected draft (${issues.join("; ")}) — repairing (${attempt}/2)`);
+      try {
+        const prompt = documentaryStoryRepairPrompt({
+          ...result,
+          facts,
+          langName,
+          issues,
+        });
+        const repaired = extractJson(await generate(prompt, { temperature: 0.35, system: persona, maxOutputTokens: 8192 }));
+        if (repaired.reject) {
+          lastErr = new Error(`Gemini rejected the story: ${repaired.reason || "research does not support a full documentary"}`);
+          console.warn(`   documentary repair ${attempt} rejected (${lastErr.message})`);
+          break;
+        }
+        result = {
+          script: repaired.script || repaired,
+          meta: repaired.meta || result.meta,
+        };
+        issues = documentaryStoryIssues(result.script);
+      } catch (e) {
+        lastErr = e;
+        console.warn(`   documentary repair ${attempt} failed (${e.message})`);
+      }
+    }
+    if (issues.length) {
+      throw new Error(`Documentary story rejected by quality gate after repair: ${issues.join("; ")}${lastErr ? `; last repair error: ${lastErr.message}` : ""}`);
+    }
+  }
+  return result;
 }
 
 export async function geminiRepairStoryScenes({ scenes, facts, langName }) {

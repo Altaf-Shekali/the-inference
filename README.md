@@ -120,8 +120,9 @@ Each channel has a **niche** (set in the dashboard add-channel form or `channels
   approval.
 - JAWARI ATMA's Kannada story pipeline builds chronological documentary shot lists from researched
   facts, with per-scene actions, characters, props, settings, and camera movement; incomplete visual
-  plans are repaired before render. GitHub Actions handles daily rendering and scheduled release;
-  its local Windows task is disabled.
+  plans are repaired before render. Full stories target 600–750 narrated words, with 35–65 words
+  per scene; under-length drafts are expanded or rejected before render. GitHub Actions handles
+  daily rendering and scheduled release; its local Windows task is disabled.
 
 ## Daily automation (peak-time scheduling)
 
