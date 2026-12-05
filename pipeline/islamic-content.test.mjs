@@ -152,11 +152,13 @@ test("rotates authentic Dhikr counts and sources across scheduled Dhikr days", (
   const forgiveness = rotation.find((item) => item.source.hadithNum === "6405");
   assert.equal(forgiveness.video.targetCount, 100);
   assert.equal(forgiveness.video.rewardAnimation, "foam-forgiveness");
+  assert.equal(forgiveness.video.duration, 161);
   assert.match(forgiveness.video.rewardCaption, /foam of the sea/);
 
   const deeds = rotation.find((item) => item.source.hadithNum === "3293");
   assert.equal(deeds.video.targetCount, 100);
   assert.equal(deeds.video.rewardAnimation, "deeds-and-erasure");
+  assert.equal(deeds.video.duration, 161);
   assert.match(deeds.video.rewardCaption, /100 good deeds.*100 sins erased/);
 });
 

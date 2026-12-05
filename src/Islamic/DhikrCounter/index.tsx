@@ -23,6 +23,7 @@ import { TasbihBeads } from "../components/TasbihBeads";
 const COUNT_START_FRAME = 45;
 const COUNT_INTERVAL_FRAMES = 45;
 const OUTRO_HOLD_FRAMES = 180;
+const REWARD_PREVIEW_FRAMES = 90;
 
 export const dhikrCounterSchema = z.object({
   arabic: z.string().default("أَسْتَغْفِرُ اللَّهَ"),
@@ -71,9 +72,11 @@ export const calculateDhikrMetadata = async ({
 }: {
   props: DhikrCounterProps;
 }) => {
+  const rewardPreviewFrames = props.rewardAnimation !== "none" ? REWARD_PREVIEW_FRAMES : 0;
   return {
     durationInFrames:
       COUNT_START_FRAME +
+      rewardPreviewFrames +
       Math.max(1, props.targetCount) * COUNT_INTERVAL_FRAMES +
       OUTRO_HOLD_FRAMES,
     props,
@@ -96,6 +99,8 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
   const { fps, durationInFrames } = useVideoConfig();
 
   const activeTheme = THEMES[theme] || THEMES.midnight;
+  const hasRewardAnimation = rewardAnimation !== "none";
+  const countStartFrame = COUNT_START_FRAME + (hasRewardAnimation ? REWARD_PREVIEW_FRAMES : 0);
 
   // Entrance spring animations
   const introSpring = spring({
@@ -104,7 +109,6 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
     config: { damping: 14, stiffness: 80 },
   });
 
-  const countStartFrame = COUNT_START_FRAME;
   const countEndFrame = Math.max(
     durationInFrames - OUTRO_HOLD_FRAMES,
     countStartFrame + COUNT_INTERVAL_FRAMES,
@@ -351,6 +355,14 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
           </span>
         </div>
       </div>
+      {rewardAnimation !== "none" && frame >= COUNT_START_FRAME && frame < countStartFrame && (
+        <RewardAnimationOverlay
+          kind={rewardAnimation}
+          caption={rewardCaption}
+          frame={frame}
+          startFrame={COUNT_START_FRAME}
+        />
+      )}
       {isCompleted && rewardAnimation !== "none" && (
         <RewardAnimationOverlay
           kind={rewardAnimation}

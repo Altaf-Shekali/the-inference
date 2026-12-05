@@ -245,7 +245,7 @@ export function buildDailyDhikrRecord(dateStr) {
     video: {
       template: "IslamicDhikrCounter",
       baseDate: dateStr,
-      duration: Math.ceil((45 + dhikr.targetCount * 45 + 180) / 30),
+      duration: Math.ceil((45 + (dhikr.rewardAnimation ? 90 : 0) + dhikr.targetCount * 45 + 180) / 30),
       targetCount: dhikr.targetCount,
       countType: dhikr.countType,
       rewardAnimation: dhikr.rewardAnimation || "none",
