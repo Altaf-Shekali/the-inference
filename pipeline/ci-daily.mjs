@@ -12,6 +12,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { execSync } from "child_process";
 import { loadChannels, uploadTimeOf } from "./channels.mjs";
+import { chooseIslamicContentType } from "./islamic-agent.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const only = (process.argv[2] || "").trim();
@@ -61,25 +62,21 @@ for (const ch of targets) {
   }
   const releaseTimes = ch.quizShortsPerDay && Array.isArray(ch.uploadTimes) ? ch.uploadTimes : [];
   if (ch.niche === "islamic") {
-    const deliveries = [
-      { type: "dhikr", time: ch.dhikrUploadTime || "20:00" },
-      { type: "theme", time: uploadTimeOf(ch) },
-    ];
-    for (const delivery of deliveries) {
-      const at = publishIso(delivery.time);
-      const atFlag = at ? ` --at=${at}` : "";
-      const schedule = at ? `scheduled ${delivery.time} IST (${at})` : "upload now (release time passed)";
-      console.log(`\n=== ${ch.id} ${delivery.type} === (${schedule})`);
-      try {
-        execSync(
-          `node pipeline/agent.mjs --render --upload --channel=${ch.id} --islamic-type=${delivery.type}${atFlag}`,
-          { cwd: ROOT, stdio: "inherit" },
-        );
-        console.log(`channel '${ch.id}' ${delivery.type} done`);
-      } catch (e) {
-        fail = 1;
-        console.error(`channel '${ch.id}' ${delivery.type} FAILED: ${e.message}`);
-      }
+    const type = chooseIslamicContentType(new Date().toISOString().slice(0, 10));
+    const time = type === "dhikr" ? ch.dhikrUploadTime || "20:00" : uploadTimeOf(ch);
+    const at = publishIso(time);
+    const atFlag = at ? ` --at=${at}` : "";
+    const schedule = at ? `scheduled ${time} IST (${at})` : "upload now (release time passed)";
+    console.log(`\n=== ${ch.id} ${type} === (${schedule})`);
+    try {
+      execSync(
+        `node pipeline/agent.mjs --render --upload --channel=${ch.id} --islamic-type=${type}${atFlag}`,
+        { cwd: ROOT, stdio: "inherit" },
+      );
+      console.log(`channel '${ch.id}' ${type} done`);
+    } catch (e) {
+      fail = 1;
+      console.error(`channel '${ch.id}' ${type} FAILED: ${e.message}`);
     }
     continue;
   }

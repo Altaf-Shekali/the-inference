@@ -48,6 +48,24 @@ const QURAN_ROTATION = [
   { sourceKey: "29:69", pillar: "quran", title: "Guidance for Those Who Strive", template: "IslamicQuranReflection" },
 ];
 
+function parseIslamicDate(dateStr) {
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (!dateMatch) {
+    throw new Error(`Invalid Islamic publishing date: "${dateStr}"`);
+  }
+  const [, year, month, day] = dateMatch;
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  if (date.toISOString().slice(0, 10) !== dateStr) {
+    throw new Error(`Invalid Islamic publishing date: "${dateStr}"`);
+  }
+  return date;
+}
+
+export function chooseIslamicContentType(dateStr) {
+  const dayNumber = Math.floor(parseIslamicDate(dateStr).getTime() / 86_400_000);
+  return dayNumber % 2 === 0 ? "dhikr" : "theme";
+}
+
 export function chooseNextIslamicRotationItem(used, records) {
   const sourceKeyOf = (record) => {
     const source = record.source || {};
@@ -106,15 +124,7 @@ async function findDailyUpload(dateStr, channel, contentType) {
 }
 
 export function buildDailyDhikrRecord(dateStr) {
-  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
-  if (!dateMatch) {
-    throw new Error(`Invalid Islamic publishing date: "${dateStr}"`);
-  }
-  const [, year, month, day] = dateMatch;
-  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-  if (date.toISOString().slice(0, 10) !== dateStr) {
-    throw new Error(`Invalid Islamic publishing date: "${dateStr}"`);
-  }
+  const date = parseIslamicDate(dateStr);
 
   const afterPrayerSource = {
     type: "hadith",
@@ -212,7 +222,8 @@ export function buildDailyDhikrRecord(dateStr) {
     },
   ];
   const dayNumber = Math.floor(date.getTime() / 86_400_000);
-  const rotationIndex = ((dayNumber % dhikrRotation.length) + dhikrRotation.length) % dhikrRotation.length;
+  const dhikrDayNumber = Math.floor(dayNumber / 2);
+  const rotationIndex = ((dhikrDayNumber % dhikrRotation.length) + dhikrRotation.length) % dhikrRotation.length;
   const dhikr = dhikrRotation[rotationIndex];
   const dateId = dateStr.replaceAll("-", "");
   return {

@@ -3,6 +3,7 @@ import test from "node:test";
 import { fetchVerifiedQuranVerse } from "./islamic-content.mjs";
 import {
   buildDailyDhikrRecord,
+  chooseIslamicContentType,
   chooseNextIslamicRotationItem,
 } from "./islamic-agent.mjs";
 
@@ -119,19 +120,21 @@ test("skips already-used items when there is no rotation history", () => {
   assert.equal(next.sourceKey, "2:201");
 });
 
-test("rotates authentic Dhikr counts and sources daily", () => {
+test("rotates authentic Dhikr counts and sources across scheduled Dhikr days", () => {
   const date = "2026-11-07";
-  const rotation = Array.from({ length: 6 }, (_, index) => {
+  const dhikrDates = Array.from({ length: 12 }, (_, index) => {
     const day = new Date(`${date}T00:00:00.000Z`);
     day.setUTCDate(day.getUTCDate() + index);
-    return buildDailyDhikrRecord(day.toISOString().slice(0, 10));
-  });
+    return day.toISOString().slice(0, 10);
+  }).filter((day) => chooseIslamicContentType(day) === "dhikr");
+  const rotation = dhikrDates.map((day) => buildDailyDhikrRecord(day));
   const record = rotation[0];
-  const nextCycle = buildDailyDhikrRecord("2026-11-13");
+  const nextCycle = buildDailyDhikrRecord("2026-11-19");
 
   assert.equal(record.id, "dhikr-20261107");
   assert.equal(record.pillar, "dhikr");
   assert.equal(record.video.template, "IslamicDhikrCounter");
+  assert.equal(rotation.length, 6);
   assert.equal(new Set(rotation.map((item) => item.title)).size, 6);
   assert.equal(record.video.baseDate, date);
   assert.equal(nextCycle.religiousContent.arabic, record.religiousContent.arabic);
@@ -155,6 +158,18 @@ test("rotates authentic Dhikr counts and sources daily", () => {
   assert.equal(deeds.video.targetCount, 100);
   assert.equal(deeds.video.rewardAnimation, "deeds-and-erasure");
   assert.match(deeds.video.rewardCaption, /100 good deeds.*100 sins erased/);
+});
+
+test("alternates the Islamic upload type by publishing date", () => {
+  const dates = Array.from({ length: 6 }, (_, index) => {
+    const day = new Date("2026-12-05T00:00:00.000Z");
+    day.setUTCDate(day.getUTCDate() + index);
+    return day.toISOString().slice(0, 10);
+  });
+  const types = dates.map((date) => chooseIslamicContentType(date));
+
+  assert.ok(types.every((type, index) => index === 0 || type !== types[index - 1]));
+  assert.deepEqual(new Set(types), new Set(["dhikr", "theme"]));
 });
 
 test("rejects malformed dates for daily Dhikr records", () => {
