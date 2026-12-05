@@ -346,10 +346,11 @@ ${
  * psychological truth revealed as a story. Returns { script, meta }.
  */
 export async function geminiNarrative({ persona, kind, langName, facts, category, channelName, voice, short = false }) {
-  const beats = short ? "4-6" : "7-11";
-  const midBeats = short ? "2-4" : "5-9";
-  const words = short ? "90-120" : "320-480";
   const isConcept = kind === "concept";
+  const beats = short ? "4-6" : isConcept ? "7-11" : "12-16";
+  const midBeats = short ? "2-4" : isConcept ? "5-9" : "10-14";
+  const words = short ? "90-120" : isConcept ? "320-480" : "600-750";
+  const researchBudget = isConcept ? 12000 : 16000;
   const opener = isConcept
     ? `Reveal this psychological truth like a VIRAL creator — open with a scroll-stopping hook, then keep it chill, engaging and conversational, entirely in ${langName}. It must be ACCURATE psychology; you may use ONE relatable everyday scenario, but NEVER fabricate studies or statistics.`
     : `Tell this TRUE story like a VIRAL story-YouTuber — open with a hook that stops the scroll, then keep it gripping, chill and conversational, entirely in ${langName}. It must be a REAL event that actually happened; use ONLY the facts below (add atmosphere, not fake events).`;
@@ -373,26 +374,28 @@ export async function geminiNarrative({ persona, kind, langName, facts, category
   const roman = langName === "Hindi";
   const disp = roman ? "Romanized Hindi (Latin script, natural Hinglish)" : langName + " script";
   const sceneExamples = langName === "Kannada"
-    ? `- {"type":"hook","kicker":"${category.topicTag}","headline":"<a scroll-stopping 3-6 word hook in ${disp}>","sub":"<a one-line teaser (in ${disp}) that opens a curiosity gap>","setting":"street","locationLabel":"<place/date in ${disp}>","camera":"wide","entities":[{"type":"person","name":"<Kannada name>","role":"<fact-based role>","gender":"man","age":"adult","pose":"standing","mood":"determined"},{"type":"object","name":"<important clue in Kannada>","objectType":"phone","state":"highlighted"}]}\n` +
-      `- {"type":"point","heading":"<short evocative line in ${disp}, 2-6 words>","bullets":[],"setting":"forest","locationLabel":"<place/date in ${disp}>","camera":"medium","entities":[{"type":"person","name":"<Kannada name or role>","gender":"woman","age":"adult","pose":"worried","mood":"scared"},{"type":"animal","name":"<animal label in Kannada>","species":"dog","action":"standing","mood":"alert"}]}  // a beat; bullets EMPTY, the vo carries it\n` +
-      `- {"type":"quote","quote":"<a striking line, in ${disp}>","attribution":"<who / context>","setting":"court","camera":"close","entities":[{"type":"person","name":"<Kannada name>","role":"<role>","gender":"man","pose":"pointing","mood":"angry"},{"type":"object","name":"<evidence label>","objectType":"document","state":"highlighted"}]}  // use once at the peak\n` +
-      `- {"type":"outro","headline":"<closing line in ${disp}>","cta":"<a short subscribe line in ${disp} naming ${channelName}>","setting":"city","camera":"wide","entities":[{"type":"person","name":"<Kannada name>","role":"<role>","gender":"woman","pose":"standing","mood":"hopeful"}]}\n\n`
+    ? `- {"type":"hook","kicker":"${category.topicTag}","headline":"<a scroll-stopping 3-6 word hook in ${disp}>","sub":"<a one-line teaser in ${disp}>","storyBeat":"<the exact opening action/event, 2-6 words>","setting":"street","locationLabel":"<specific place/time in ${disp}>","camera":"wide","cameraMove":"push-in","entities":[{"type":"person","name":"<source-grounded name or role>","role":"<fact-based role>","gender":"man","age":"adult","pose":"running","mood":"scared"},{"type":"object","name":"<source-grounded clue>","objectType":"phone","state":"highlighted"}]}\n` +
+      `- {"type":"point","heading":"<short evocative line in ${disp}, 2-6 words>","storyBeat":"<one specific action or event from the narration>","bullets":[],"setting":"office","locationLabel":"<specific place/time in ${disp}>","camera":"medium","cameraMove":"pan-left","entities":[{"type":"person","name":"<same recurring name or role>","gender":"woman","age":"adult","pose":"reaching","mood":"worried"},{"type":"object","name":"<relevant object>","objectType":"document","state":"highlighted"}]}\n` +
+      `- {"type":"quote","quote":"<a striking sourced line, in ${disp}>","attribution":"<who / context>","storyBeat":"<the moment this quote belongs to>","setting":"court","locationLabel":"<specific place/time in ${disp}>","camera":"close","cameraMove":"locked","entities":[{"type":"person","name":"<source-grounded name>","role":"<role>","gender":"man","pose":"pointing","mood":"angry"},{"type":"object","name":"<evidence label>","objectType":"document","state":"highlighted"}]}\n` +
+      `- {"type":"outro","headline":"<closing story line in ${disp}>","cta":"<short subscribe line in ${disp} naming ${channelName}>","storyBeat":"<the documented outcome or aftermath>","setting":"city","locationLabel":"<specific place/time in ${disp}>","camera":"wide","cameraMove":"pull-out","entities":[{"type":"person","name":"<source-grounded name or role>","role":"<role>","gender":"woman","pose":"walking","mood":"hopeful"}]}\n\n`
     : `- {"type":"hook","kicker":"${category.topicTag}","headline":"<a scroll-stopping 3-6 word hook in ${disp}>","sub":"<a one-line teaser (in ${disp}) that opens a curiosity gap>","setting":"street","locationLabel":"<place/date in ${disp}>","camera":"wide","characters":[{"name":"<name in ${disp}>","role":"<role>","pose":"standing","mood":"determined"}]}\n` +
       `- {"type":"point","heading":"<short evocative line in ${disp}, 2-6 words>","bullets":[],"setting":"room","locationLabel":"<place/date in ${disp}>","camera":"medium","characters":[{"name":"<name in ${disp}>","role":"<role>","pose":"worried","mood":"scared"}]}  // a beat; bullets EMPTY, the vo carries it\n` +
       `- {"type":"quote","quote":"<a striking line, in ${disp}>","attribution":"<who / context>","setting":"court","camera":"close","characters":[{"name":"<name in ${disp}>","role":"<role>","pose":"pointing","mood":"angry"}]}  // use once at the peak\n` +
       `- {"type":"outro","headline":"<closing line in ${disp}>","cta":"<a short subscribe line in ${disp} naming ${channelName}>","setting":"city","camera":"wide","characters":[{"name":"<name in ${disp}>","role":"<role>","pose":"standing","mood":"hopeful"}]}\n\n`;
   const sceneVisualRules = langName === "Kannada"
-    ? `- For every beat, choose a fitting "setting", "locationLabel", and "camera". Use "entities" to stage the scene: up to five people, animals, or meaningful objects. Person entities need a Kannada name or role, gender, age, pose, and mood. Animal entities need an accurate species and action. Object entities need an accurate objectType and state. Use recurring names consistently across scenes.\n` +
-      `- Vary the camera framing when the story supports it: use wide for establishing spaces, medium for interactions, close for a supported clue or emotion, and overhead only for genuinely top-down spatial details. Avoid repeating the same framing on consecutive beats where possible.\n` +
-      `- Only depict people, animals, and objects supported by the researched story and this beat's narration. Do not invent a person, animal, clue, or prop to fill the frame. Use a generic Kannada role/name when the source does not identify a person. If no visual entity is supported, leave "entities" empty and let the environment carry the scene. The native Remotion renderer draws every entity; do not request stock footage or external images.\n`
+    ? `- This is a documentary storyboard, not a narrated summary. Build a chronological shot list from the source facts: establish who/where/when, then show the trigger, each consequential action and response, obstacles, decisions, turning point, investigation/evidence when relevant, outcome, and aftermath. Include every consequential sourced detail; do not compress several different actions into one beat or skip steps to reach the twist. If a detail is not in the research, omit it rather than inventing it.\n` +
+      `- Return ${short ? "4-6 scenes for the Short" : "12-16 scenes total for a full story"}. Each scene is ONE moment in time and must have "storyBeat" (a concise, source-grounded description of the exact event shown), "setting", specific "locationLabel", "camera", "cameraMove", and "entities". Never return a scene with only a generic mood or a standing character when the narration describes an action.\n` +
+      `- "entities" must contain 1-5 subjects actually supported by that beat: people with consistent names/roles, relevant animals, and/or meaningful props/clues. Person entities require name/role, gender, age, pose, and mood; select a pose that matches the action (walking, running, reaching, pointing, sitting, or kneeling where appropriate). Animal entities need species/action; objects need accurate objectType/state. Do not add a generic person or object merely to fill the frame. If a beat has no supportable actor or prop, stage its specifically described environment and still supply a precise storyBeat.\n` +
+      `- Keep the same people visually consistent and in the same relative roles across scenes. For interactions, put the participating people and the relevant object in the same shot. For a clue/reveal, use a close shot of that exact clue; use wide for establishing, medium for action/interactions, and overhead only when the source detail is spatial/top-down. Vary shot size and cameraMove to follow the action, not randomly.\n` +
+      `- Allowed setting: home, street, office, forest, train, court, hospital, city, room, mountain, sea, interior, night. Allowed camera: wide, medium, close, overhead. Allowed cameraMove: push-in, pull-out, pan-left, pan-right, locked. Allowed person pose: standing, walking, sitting, reaching, pointing, surprised, worried, running, kneeling. The Remotion renderer animates these supported poses and camera moves; do not invent unsupported visual fields or request stock footage.\n`
     : `- Choose a fitting setting, location label, camera framing, and up to three story characters for each scene. Keep recurring character names consistent, and do not invent people or events absent from the source.\n`;
   const user =
-    `Make a ${short ? "~40 second vertical Short" : "2-3 minute"} narrated video.\n` +
+    `Make a ${short ? "~40 second vertical Short" : isConcept ? "2-3 minute" : "4-5 minute documentary-style"} narrated video.\n` +
     `${opener}\n` +
     `VIBE: hook them in the very first line; keep beats punchy with curiosity gaps between them; end on a line that makes them comment or share. Chill, engaging, modern creator energy — never a dry lecture.\n` +
     `Category: ${category.topicTag}. ${category.guidance}\n` +
     `Prefer angles that resonate with an Indian audience.\n\n` +
-    `${factsLabel}:\n${String(facts).slice(0, 12000)}\n\n` +
+    `${factsLabel}:\n${String(facts).slice(0, researchBudget)}\n\n` +
     `Return ONE JSON object: { "script": {...}, "meta": {...} }.\n\n` +
     `"script" = {\n` +
     `  "channelName":"${channelName}", "topicTag":"${category.topicTag}", "accent":"${category.accent}",\n` +
@@ -401,9 +404,9 @@ export async function geminiNarrative({ persona, kind, langName, facts, category
     `EVERY scene MUST have a "vo" = the spoken narration for that beat, written in ${disp}. Scene types:\n` +
     `${sceneExamples}` +
     `RULES:\n` +
-    `- Start with "hook", end with "outro"; ${midBeats} "point" beats in between that unfold IN ORDER; optionally one "quote" at the peak.\n` +
+    `- Start with "hook", end with "outro"; ${midBeats} middle beats in STRICT CHRONOLOGICAL ORDER${!short && !isConcept ? ", with 12-16 scenes total for a full true story" : ""}. If using a "quote", it replaces one "point" beat. The scene array must itself be chronological after the opening hook; never place an outro, CTA, or later event in the middle.\n` +
     `- The HOOK scene MUST have its own spoken "vo" (the punchy opening hook line, spoken aloud) — NEVER leave the hook silent; it is the single most important line of narration.\n` +
-    `- Each "vo" is 1-4 natural spoken ${langName} sentences, written in ${disp}. TOTAL narration ~${words} words.\n` +
+    `- Each "vo" is 2-4 natural spoken ${langName} sentences, written in ${disp}. TOTAL narration ~${words} words. Give each scene enough narration to explain its action, cause, and consequence; do not use vague filler or repeat the hook.\n` +
     `${sceneVisualRules}` +
     `- On-screen text (headline/heading/sub/quote) is short and punchy, in ${disp}.\n` +
     (roman
@@ -430,6 +433,23 @@ export async function geminiNarrative({ persona, kind, langName, facts, category
     }
   }
   throw lastErr;
+}
+
+export async function geminiRepairStoryScenes({ scenes, facts, langName }) {
+  const prompt =
+    `Repair only the missing visual storyboard fields for these existing chronological documentary scenes. ` +
+    `Return JSON only: {"scenes":[{"index":0,"storyBeat":"...","setting":"...","locationLabel":"...","camera":"...","cameraMove":"...","entities":[...]}]}.\n` +
+    `Return exactly one entry for every input scene, in the same order and with the same index. Do not rewrite narration or change the event order. ` +
+    `Use only people, actions, places, animals, and props supported by that scene's narration or the research. Keep recurring people consistent. ` +
+    `Do not invent details. Use an empty entities array only when that beat has no supportable person, animal, or object. ` +
+    `All text values must be in ${langName} script. Allowed settings: home, street, office, forest, train, court, hospital, city, room, mountain, sea, interior, night. ` +
+    `Allowed camera: wide, medium, close, overhead. Allowed cameraMove: push-in, pull-out, pan-left, pan-right, locked. ` +
+    `Allowed entity fields: person {type,name,role,gender:man|woman|unspecified,age:child|adult|elder,pose:standing|walking|sitting|reaching|pointing|surprised|worried|running|kneeling,mood:neutral|hopeful|sad|angry|scared|worried|determined}; ` +
+    `animal {type,name,species:dog|cat|horse|bird|cow|deer|elephant|tiger|snake|generic,action:standing|walking|running|sitting|flying,mood:neutral|calm|alert|scared|angry}; ` +
+    `object {type,name,objectType:phone|letter|key|car|motorcycle|bag|suitcase|document|lamp|table|door|clock|generic,state:normal|highlighted|broken|hidden}.\n\n` +
+    `RESEARCH:\n${String(facts).slice(0, 16000)}\n\nSCENES:\n${JSON.stringify(scenes)}`;
+  const out = extractJson(await generate(prompt, { temperature: 0.2, system: "You are a documentary storyboard artist. Preserve factual accuracy. Reply with JSON only.", maxOutputTokens: 8192 }));
+  return Array.isArray(out.scenes) ? out.scenes : [];
 }
 
 /**

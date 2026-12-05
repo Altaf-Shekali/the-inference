@@ -118,9 +118,10 @@ Each channel has a **niche** (set in the dashboard add-channel form or `channels
   its local Windows task is
   disabled to prevent duplicate uploads. The Islamic workflow does not require Gemini or dashboard
   approval.
-- JAWARI ATMA's Kannada story renderer supports both vertical Shorts and landscape long-form scenes,
-  using native characters, environments, animals, objects, and camera motion. GitHub Actions handles
-  daily rendering and scheduled release; its local Windows task is disabled.
+- JAWARI ATMA's Kannada story pipeline builds chronological documentary shot lists from researched
+  facts, with per-scene actions, characters, props, settings, and camera movement; incomplete visual
+  plans are repaired before render. GitHub Actions handles daily rendering and scheduled release;
+  its local Windows task is disabled.
 
 ## Daily automation (peak-time scheduling)
 

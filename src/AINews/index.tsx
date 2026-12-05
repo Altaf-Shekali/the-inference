@@ -73,7 +73,9 @@ const narr = {
   visual: z.enum(["timeline", "clue", "location", "reveal", "counter", "silhouette"]).optional(),
   setting: z.enum(["home", "street", "office", "forest", "train", "court", "hospital", "city", "room", "mountain", "sea", "interior", "night"]).optional(),
   locationLabel: z.string().optional(),
+  storyBeat: z.string().optional(),
   camera: z.enum(["wide", "medium", "close", "overhead"]).optional(),
+  cameraMove: z.enum(["push-in", "pull-out", "pan-left", "pan-right", "locked"]).optional(),
   characters: z.array(z.object({
     name: z.string(),
     role: z.string().optional(),
@@ -679,15 +681,20 @@ const KannadaCharacterScene: React.FC<{
   const enter = clamp01(spring({ frame, fps, config: { damping: 16, mass: 0.65 } }));
   const progress = interpolate(frame, [0, scene.durationInFrames], [0, 1], { extrapolateRight: "clamp" });
   const camera = scene.camera || "wide";
-  const zoom = camera === "close"
-    ? interpolate(progress, [0, 1], [1.08, 1.16])
-    : camera === "medium"
-      ? interpolate(progress, [0, 1], [1.03, 1.09])
-      : camera === "overhead"
-        ? interpolate(progress, [0, 1], [1.02, 1.05])
-        : interpolate(progress, [0, 1], [1, 1.04]);
-  const pan = interpolate(progress, [0, 1], [camera === "close" ? 9 : -14, camera === "close" ? -9 : 14]);
-  const cameraTransform = `${camera === "overhead" ? "perspective(1600px) rotateX(7deg) " : ""}scale(${zoom}) translate3d(${pan * u}px,${camera === "medium" ? -4 * progress * u : 0}px,0)`;
+  const cameraMove = scene.cameraMove || "push-in";
+  const framingScale = camera === "close" ? 1.08 : camera === "medium" ? 1.03 : camera === "overhead" ? 1.02 : 1;
+  const zoom = cameraMove === "push-in"
+    ? interpolate(progress, [0, 1], [framingScale, framingScale + 0.08])
+    : cameraMove === "pull-out"
+      ? interpolate(progress, [0, 1], [framingScale + 0.08, framingScale])
+      : framingScale;
+  const pan = cameraMove === "pan-left"
+    ? interpolate(progress, [0, 1], [-20, 20])
+    : cameraMove === "pan-right"
+      ? interpolate(progress, [0, 1], [20, -20])
+      : 0;
+  const verticalPan = cameraMove !== "locked" && camera === "medium" ? -4 * progress * u : 0;
+  const cameraTransform = `${camera === "overhead" ? "perspective(1600px) rotateX(7deg) " : ""}scale(${zoom}) translate3d(${pan * u}px,${verticalPan}px,0)`;
   const setting = scene.setting || "night";
   const backgrounds: Record<string, string> = {
     home: "linear-gradient(160deg,#2D3558 0%,#101526 60%,#090B12 100%)",

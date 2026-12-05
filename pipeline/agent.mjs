@@ -16,7 +16,7 @@ import { fileURLToPath } from "url";
 import { execSync } from "child_process";
 import { chat, chatJSON, hasKey, modelName } from "./llm.mjs";
 import { search, fetchText } from "./search.mjs";
-import { hasGemini, geminiTranslate, geminiNarrative, storyPersona, psychPersona, geminiQuiz, geminiJobs, geminiJobsRoadmap, geminiSchemes, geminiDramaConcept, geminiDramaEpisode } from "./gemini.mjs";
+import { hasGemini, geminiTranslate, geminiNarrative, geminiRepairStoryScenes, storyPersona, psychPersona, geminiQuiz, geminiJobs, geminiJobsRoadmap, geminiSchemes, geminiDramaConcept, geminiDramaEpisode } from "./gemini.mjs";
 import { getChannel, channelUsedTopicsPath, publishAtForTime } from "./channels.mjs";
 import { synth } from "./tts.mjs";
 import { runIslamic } from "./islamic-agent.mjs";
@@ -598,6 +598,10 @@ function normalizeStoryEntities(entities) {
   return normalized;
 }
 
+const STORY_SETTINGS = ["home", "street", "office", "forest", "train", "court", "hospital", "city", "room", "mountain", "sea", "interior", "night"];
+const STORY_CAMERAS = ["wide", "medium", "close", "overhead"];
+const STORY_CAMERA_MOVES = ["push-in", "pull-out", "pan-left", "pan-right", "locked"];
+
 /** force the model's scenes to match the template schema; drop unsalvageable ones */
 function normalizeScenes(scenes) {
   const out = [];
@@ -608,8 +612,11 @@ function normalizeScenes(scenes) {
     if (!VALID_TYPES.has(t)) continue;
     s.type = t;
     s.vo = toStr(s.vo);
-    for (const k of ["headline", "sub", "kicker", "heading", "title", "label", "quote", "attribution", "value", "name", "category", "oneLiner", "price", "verdict", "cta", "source", "unit"])
+    for (const k of ["headline", "sub", "kicker", "heading", "title", "label", "quote", "attribution", "value", "name", "category", "oneLiner", "price", "verdict", "cta", "source", "unit", "storyBeat", "locationLabel"])
       if (s[k] != null) s[k] = toStr(s[k]);
+    if (!STORY_SETTINGS.includes(s.setting)) delete s.setting;
+    if (!STORY_CAMERAS.includes(s.camera)) delete s.camera;
+    if (!STORY_CAMERA_MOVES.includes(s.cameraMove)) delete s.cameraMove;
     // kicker/category render raw (not through the **highlight** parser) — strip any markup
     if (s.kicker) s.kicker = s.kicker.replace(/\*+/g, "").trim();
     if (s.category) s.category = s.category.replace(/\*+/g, "").trim();
@@ -630,6 +637,63 @@ function normalizeScenes(scenes) {
     out.push(s);
   }
   return out;
+}
+
+function needsStoryboardRepair(scene) {
+  return !scene.storyBeat ||
+    !scene.setting ||
+    !scene.locationLabel ||
+    !scene.camera ||
+    !scene.cameraMove ||
+    !Array.isArray(scene.entities);
+}
+
+async function repairStoryboard({ scenes, facts, langName }) {
+  const missing = scenes.map((scene, index) => ({ scene, index })).filter(({ scene }) => needsStoryboardRepair(scene));
+  if (missing.length === 0) return scenes;
+
+  console.log(`   (repairing documentary shot details in ${missing.length} scene${missing.length === 1 ? "" : "s"}…)`);
+  const patches = await geminiRepairStoryScenes({
+    scenes: missing.map(({ scene, index }) => ({
+      index,
+      type: scene.type,
+      narration: scene.vo,
+      existingStoryBeat: scene.storyBeat || "",
+      existingSetting: scene.setting || "",
+      existingLocationLabel: scene.locationLabel || "",
+      existingCamera: scene.camera || "",
+      existingCameraMove: scene.cameraMove || "",
+      existingEntities: scene.entities || [],
+    })),
+    facts,
+    langName,
+  });
+  const patchByIndex = new Map(
+    patches
+      .filter((patch) => Number.isInteger(patch.index))
+      .map((patch) => [patch.index, patch]),
+  );
+  const repaired = scenes.map((scene, index) => {
+    const patch = patchByIndex.get(index);
+    if (!patch) return scene;
+    const entities = normalizeStoryEntities(patch.entities);
+    return {
+      ...scene,
+      storyBeat: toStr(patch.storyBeat) || scene.storyBeat,
+      setting: STORY_SETTINGS.includes(patch.setting) ? patch.setting : scene.setting,
+      locationLabel: toStr(patch.locationLabel) || scene.locationLabel,
+      camera: STORY_CAMERAS.includes(patch.camera) ? patch.camera : scene.camera,
+      cameraMove: STORY_CAMERA_MOVES.includes(patch.cameraMove) ? patch.cameraMove : scene.cameraMove,
+      entities: entities ?? scene.entities,
+    };
+  });
+  const stillIncomplete = repaired
+    .map((scene, index) => needsStoryboardRepair(scene) ? index + 1 : null)
+    .filter(Boolean);
+  if (stillIncomplete.length) {
+    throw new Error(`Documentary storyboard is incomplete after repair (scenes ${stillIncomplete.join(", ")}). Refusing to render generic scenes.`);
+  }
+  return repaired;
 }
 
 /** Current-affairs quiz pipeline configured for several short uploads per day. */
@@ -1682,6 +1746,13 @@ async function main() {
   if (script.scenes.length < 3) {
     throw new Error("model returned no usable scenes after normalization");
   }
+  if (niche === "story") {
+    script.scenes = await repairStoryboard({
+      scenes: script.scenes,
+      facts: notes.join("\n\n---\n\n"),
+      langName: L.name,
+    });
+  }
 
   // GUARANTEE narration — Nemotron frequently omits `vo` (or nests it). Repair in one pass.
   if (script.scenes.some((s) => !s.vo || !s.vo.trim())) {
@@ -1768,9 +1839,9 @@ async function main() {
     }
   }
 
-  // Mid-video subscribe reminder — in the channel's language, naming its topics +
-  // channel. Inserted AFTER translate so its (already-localized) text isn't re-translated.
-  {
+  // Story videos already have a deliberate closing CTA; don't interrupt their chronology.
+  // Other generated formats get a mid-video subscribe reminder after translation.
+  if (!isGemini) {
     const t = channel.topics || "our videos";
     const SUB = {
       en: { h: "New here? Subscribe", cta: `Subscribe to ${channelName}`, vo: `And if you're watching ${channelName} for the first time, and you're into ${t}, do hit subscribe — we drop a fresh one every day.` },
