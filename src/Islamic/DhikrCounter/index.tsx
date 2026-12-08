@@ -33,6 +33,7 @@ export const dhikrCounterSchema = z.object({
   countType: z.string().default("3 times after prayer"),
   rewardAnimation: z.enum(["none", "foam-forgiveness", "deeds-and-erasure"]).default("none"),
   rewardCaption: z.string().default(""),
+  rewardPresentation: z.enum(["hook", "integrated"]).default("integrated"),
   source: z
     .object({
       collection: z.string().optional(),
@@ -56,6 +57,7 @@ export const sampleDhikr: DhikrCounterProps = {
   countType: "3 times after prayer",
   rewardAnimation: "none",
   rewardCaption: "",
+  rewardPresentation: "integrated",
   source: {
     collection: "Sahih Muslim",
     hadithNum: "591",
@@ -72,7 +74,10 @@ export const calculateDhikrMetadata = async ({
 }: {
   props: DhikrCounterProps;
 }) => {
-  const rewardPreviewFrames = props.rewardAnimation !== "none" ? REWARD_PREVIEW_FRAMES : 0;
+  const rewardPreviewFrames =
+    props.rewardAnimation !== "none" && props.rewardPresentation === "hook"
+      ? REWARD_PREVIEW_FRAMES
+      : 0;
   return {
     durationInFrames:
       COUNT_START_FRAME +
@@ -91,6 +96,7 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
   countType = "sunnah-suggested",
   rewardAnimation = "none",
   rewardCaption = "",
+  rewardPresentation = "integrated",
   source,
   theme = "midnight",
   channelName = "Islamic Reminders",
@@ -100,7 +106,10 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
 
   const activeTheme = THEMES[theme] || THEMES.midnight;
   const hasRewardAnimation = rewardAnimation !== "none";
-  const countStartFrame = COUNT_START_FRAME + (hasRewardAnimation ? REWARD_PREVIEW_FRAMES : 0);
+  const isIntegratedPresentation = rewardPresentation === "integrated" && hasRewardAnimation;
+  const countStartFrame =
+    COUNT_START_FRAME +
+    (hasRewardAnimation && rewardPresentation === "hook" ? REWARD_PREVIEW_FRAMES : 0);
 
   // Entrance spring animations
   const introSpring = spring({
@@ -182,9 +191,10 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "space-between",
-          height: "100%",
-          padding: "70px 48px 60px",
+          padding: isIntegratedPresentation ? "36px 40px 12px" : "70px 48px 60px",
           boxSizing: "border-box",
+          height: isIntegratedPresentation ? "68%" : "100%",
+          ...(isIntegratedPresentation ? { justifyContent: "space-around" as const } : {}),
         }}
       >
         {/* Top Header */}
@@ -231,7 +241,7 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: "24px",
+            gap: isIntegratedPresentation ? "12px" : "24px",
             width: "100%",
             maxWidth: "920px",
             opacity: introSpring,
@@ -241,7 +251,11 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
           {/* Arabic Dhikr with glowing typography */}
           <ArabicText
             text={arabic}
-            fontSize={arabic.length > 70 ? 42 : arabic.length > 32 ? 58 : 78}
+            fontSize={
+              isIntegratedPresentation
+                ? arabic.length > 70 ? 34 : arabic.length > 32 ? 48 : 64
+                : arabic.length > 70 ? 42 : arabic.length > 32 ? 58 : 78
+            }
             glowColor={activeTheme.accentGlow}
             style={{ width: "100%", maxWidth: "100%" }}
           />
@@ -256,7 +270,7 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
           {/* Translation */}
           <Translation
             text={meaning}
-            fontSize={28}
+            fontSize={isIntegratedPresentation ? 23 : 28}
             color={activeTheme.textPrimary}
           />
         </div>
@@ -268,8 +282,8 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            width: "560px",
-            height: "400px",
+            width: isIntegratedPresentation ? "480px" : "560px",
+            height: isIntegratedPresentation ? "320px" : "400px",
             marginTop: "10px",
           }}
         >
@@ -289,8 +303,8 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
             <TasbihBeads
               totalBeads={targetCount}
               currentCount={currentCount}
-              width={540}
-              height={380}
+              width={isIntegratedPresentation ? 460 : 540}
+              height={isIntegratedPresentation ? 300 : 380}
               accentColor={activeTheme.accent}
               inactiveColor={activeTheme.beadInactive}
             />
@@ -301,7 +315,7 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
             progress={progress}
             currentCount={currentCount}
             targetCount={targetCount}
-            size={260}
+            size={isIntegratedPresentation ? 220 : 260}
             strokeWidth={12}
             color={activeTheme.accent}
             trackColor="rgba(255, 255, 255, 0.08)"
@@ -355,7 +369,17 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
           </span>
         </div>
       </div>
-      {rewardAnimation !== "none" && frame >= COUNT_START_FRAME && frame < countStartFrame && (
+      {isIntegratedPresentation && (
+        <RewardAnimationOverlay
+          kind={rewardAnimation}
+          caption={rewardCaption}
+          frame={frame}
+          startFrame={COUNT_START_FRAME}
+          presentation="integrated"
+        />
+      )}
+      {!isIntegratedPresentation && rewardPresentation === "hook" &&
+        rewardAnimation !== "none" && frame >= COUNT_START_FRAME && frame < countStartFrame && (
         <RewardAnimationOverlay
           kind={rewardAnimation}
           caption={rewardCaption}
@@ -363,7 +387,7 @@ export const DhikrCounter: React.FC<DhikrCounterProps> = ({
           startFrame={COUNT_START_FRAME}
         />
       )}
-      {isCompleted && rewardAnimation !== "none" && (
+      {!isIntegratedPresentation && isCompleted && rewardAnimation !== "none" && (
         <RewardAnimationOverlay
           kind={rewardAnimation}
           caption={rewardCaption}
@@ -380,7 +404,9 @@ const RewardAnimationOverlay: React.FC<{
   caption: string;
   frame: number;
   startFrame: number;
-}> = ({ kind, caption, frame, startFrame }) => {
+  presentation?: "hook" | "integrated";
+}> = ({ kind, caption, frame, startFrame, presentation = "hook" }) => {
+  const isPanel = presentation === "integrated";
   const progress = interpolate(frame, [startFrame, startFrame + 90], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -391,27 +417,14 @@ const RewardAnimationOverlay: React.FC<{
   });
   const narratedCount = Math.floor(progress * 100);
 
-  return (
-    <AbsoluteFill
-      style={{
-        zIndex: 30,
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "90px",
-        boxSizing: "border-box",
-        backgroundColor: "rgba(3, 8, 17, 0.96)",
-        opacity: fadeIn,
-        color: "#ffffff",
-        fontFamily: "'Poppins', sans-serif",
-        textAlign: "center",
-      }}
-    >
+  const content = (
+    <>
       <div style={{ position: "relative", width: "100%", maxWidth: "900px" }}>
         {kind === "foam-forgiveness" ? (
           <div
             style={{
               position: "relative",
-              height: "410px",
+              height: isPanel ? "220px" : "410px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -437,16 +450,16 @@ const RewardAnimationOverlay: React.FC<{
                     borderRadius: "50%",
                     background: "radial-gradient(circle at 30% 30%, #ffffff, #7dd3fc 72%, #0ea5e9)",
                     opacity: 0.75 * (1 - bubbleProgress),
-                    transform: `translateY(${-bubbleProgress * (100 + (index % 4) * 24)}px) scale(${1 + bubbleProgress * 0.5})`,
+                    transform: `translateY(${-bubbleProgress * (isPanel ? 24 : 100 + (index % 4) * 24)}px) scale(${1 + bubbleProgress * 0.5})`,
                   }}
                 />
               );
             })}
             <div style={{ zIndex: 1, textShadow: "0 4px 24px #020617" }}>
-              <div style={{ fontSize: "30px", color: "#7dd3fc", letterSpacing: "0.12em" }}>
+              <div style={{ fontSize: isPanel ? "20px" : "30px", color: "#7dd3fc", letterSpacing: "0.12em" }}>
                 THE NARRATION DESCRIBES
               </div>
-              <div style={{ marginTop: "22px", fontSize: "64px", fontWeight: 700 }}>
+              <div style={{ marginTop: isPanel ? "10px" : "22px", fontSize: isPanel ? "42px" : "64px", fontWeight: 700 }}>
                 Forgiveness
               </div>
             </div>
@@ -456,8 +469,8 @@ const RewardAnimationOverlay: React.FC<{
             style={{
               display: "grid",
               gridTemplateColumns: "1fr 1fr",
-              gap: "24px",
-              margin: "40px 0",
+              gap: isPanel ? "12px" : "24px",
+              margin: isPanel ? "8px 0" : "40px 0",
             }}
           >
             <RewardCounterCard
@@ -465,19 +478,21 @@ const RewardAnimationOverlay: React.FC<{
               label="good deeds mentioned"
               symbol="+"
               color="#fbbf24"
+              compact={isPanel}
             />
             <RewardCounterCard
               count={narratedCount}
               label="sins erased mentioned"
               symbol="−"
               color="#fca5a5"
+              compact={isPanel}
             />
           </div>
         )}
         <div
           style={{
-            marginTop: "16px",
-            fontSize: "29px",
+            marginTop: isPanel ? "8px" : "16px",
+            fontSize: isPanel ? "21px" : "29px",
             lineHeight: 1.45,
             fontWeight: 600,
           }}
@@ -486,17 +501,52 @@ const RewardAnimationOverlay: React.FC<{
         </div>
         <div
           style={{
-            marginTop: "24px",
+            marginTop: isPanel ? "8px" : "24px",
             color: "#94a3b8",
-            fontSize: "18px",
+            fontSize: isPanel ? "14px" : "18px",
             letterSpacing: "0.03em",
           }}
         >
           Illustrative animation of the cited hadith, not a literal record.
         </div>
       </div>
-    </AbsoluteFill>
+    </>
   );
+  const integratedStyle = {
+    position: "absolute" as const,
+    top: "auto",
+    bottom: "24px",
+    left: 0,
+    right: 0,
+    width: "100%",
+    height: "29%",
+    zIndex: 30,
+    display: "flex",
+    flexDirection: "column" as const,
+    alignItems: "center",
+    justifyContent: "flex-end",
+    padding: "0 50px 24px",
+    boxSizing: "border-box" as const,
+    opacity: fadeIn,
+    color: "#ffffff",
+    fontFamily: "'Poppins', sans-serif",
+    textAlign: "center" as const,
+  };
+  const hookStyle = {
+    zIndex: 30,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "90px",
+    boxSizing: "border-box" as const,
+    backgroundColor: "rgba(3, 8, 17, 0.96)",
+    opacity: fadeIn,
+    color: "#ffffff",
+    fontFamily: "'Poppins', sans-serif",
+    textAlign: "center" as const,
+  };
+  return isPanel
+    ? <div style={integratedStyle}>{content}</div>
+    : <AbsoluteFill style={hookStyle}>{content}</AbsoluteFill>;
 };
 
 const RewardCounterCard: React.FC<{
@@ -504,30 +554,31 @@ const RewardCounterCard: React.FC<{
   label: string;
   symbol: string;
   color: string;
-}> = ({ count, label, symbol, color }) => (
+  compact?: boolean;
+}> = ({ count, label, symbol, color, compact = false }) => (
   <div
     style={{
-      minHeight: "280px",
+      minHeight: compact ? "140px" : "280px",
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
       justifyContent: "center",
-      padding: "26px 18px",
+      padding: compact ? "12px 8px" : "26px 18px",
       borderRadius: "28px",
       border: `1px solid ${color}66`,
-      background: `linear-gradient(145deg, ${color}22, rgba(255,255,255,0.04))`,
-      boxShadow: `0 0 42px ${color}22`,
+      background: compact ? "transparent" : `linear-gradient(145deg, ${color}22, rgba(255,255,255,0.04))`,
+      boxShadow: compact ? "none" : `0 0 42px ${color}22`,
     }}
   >
-    <div style={{ fontSize: "24px", color, fontWeight: 700, textTransform: "uppercase" }}>
+    <div style={{ fontSize: compact ? "17px" : "24px", color, fontWeight: 700, textTransform: "uppercase" }}>
       {label}
     </div>
-    <div style={{ marginTop: "18px", color, fontSize: "94px", fontWeight: 800, lineHeight: 1 }}>
+    <div style={{ marginTop: compact ? "8px" : "18px", color, fontSize: compact ? "58px" : "94px", fontWeight: 800, lineHeight: 1 }}>
       {symbol}{count}
     </div>
     <div
       style={{
-        marginTop: "22px",
+        marginTop: compact ? "10px" : "22px",
         display: "grid",
         gridTemplateColumns: "repeat(5, 14px)",
         gap: "8px",
