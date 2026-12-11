@@ -1,5 +1,23 @@
 {
-  "current": null,
+  "current": {
+    "slug": "ghar-jamai-ka-asli-roop",
+    "title": "Ghar Jamai Ka Asli Roop",
+    "trope": "underestimated",
+    "logline": "Karan ko uske sasural wale har din ghar ka naukar samajh kar beizzati karte hain, kyunki woh ek 'useless ghar-jamai' hai. Lekin koi nahi jaanta ki woh wahi mysterious billionaire hai jiske ek ishare par poora business empire hil sakta hai.",
+    "characters": "Karan: The underestimated ghar-jamai, Secret trillionaire investor, Wants to see who truly loves him without money; Shalini: Karan's arrogant wife, Corporate manager, Wants high social status; Mr. Singhal: Karan's abusive father-in-law, Retired bank manager, Wants total control of family wealth.",
+    "arc": [
+      "Part 1: Dinning table par poore Singhal parivaar ke saamne Mr. Singhal ne Karan ke munh par chai fenk di. 'Ek number ka nikamma, hamare ghar ka muft ka khana khata hai!' Shalini ne bhi apni angoothi utaar kar table par patak di — 'Yeh le, pichle mahine ka bijli ka bill chuka dena.' Sabhi hasne lage. Karan ne chupchaap chai ka daag saaf kiya aur apni pocket se black card nikal kar table par rakh diya — lekin kisi ne notice nahi kiya. Aur tabhi phone par ek message aaya: 'Sir, 500 crores ki deal final ho chuki hai. Aapke sign ki zaroorat hai.'",
+      "Part 2: Singhal family ke sabse bade corporate client ki party mein Karan ko gate par hi guard ne rok liya. 'Aap andar nahi ja sakte, yeh VIP event hai, waiter pichle raste se jayein.' Shalini ne aakar sabke saamne Karan ko dhakka de diya — 'Tumhari himmat kaise hui yahan aane ki? Meri naak katwa di tumne.' Poora ballroom unki taraf dekh kar hasne laga. Tabhi stage se mic par aawaaz aayi: 'Main swagat karta hoon is raat ke sabse bade investor, Mr. Karan ka.' Sabke hosh udd gaye jab guard ne Karan ke saamne jhuk kar rasta khola.",
+      "Part 3: Shalini shock mein stage ki taraf daudi, par Karan ne use ignore kar diya aur main speaker ke paas gaya. Usne mic uthaya aur kaha, 'Singhal Industries ke sabse bade share ab mere naam hain.' Mr. Singhal gusse mein kaanpte hue stage par aaye — 'Tu? Ek bhikari ghar-jamai itna bada jhoot bolega?' Karan ne apna phone unke saamne kiya jis par us company ka logo chamak raha tha jiska loan Singhal family ko bankrupt hone se bacha sakta tha. Karan ne dheere se kaha, 'Ab bataiye, kaun bhikari hai?'",
+      "Part 4: Mr. Singhal ne gusse mein Karan ko thappad maarne ke liye haath uthaya, par security guard ne beech mein hi unka haath pakad liya. Shalini ne rote hue Karan ke pair pakad liye — 'Karan, galti ho gayi, hume maaf kar do.' Karan ne jhuk kar Shalini ka chinn pakda aur dhire se bola, 'Wahi haath jo tumne mujh par uthaya tha, aaj mere hi saamne jud rahe hain.' Tabhi board room ke baaki members ne enter kiya aur Karan ko 'Boss' keh kar salaam kiya.",
+      "Part 5: Singhal parivaar ka ghar bank auction hone ki kagaar par tha kyunki unka sara paisa doob chuka tha. Mr. Singhal rote hue Karan ke naye 5-star office pahunche aur bheek mangne lage — 'Beta, hume bachale, hum barbaad ho jayenge.' Karan apni revolving chair par baitha tha, coffee ka mug haath mein tha. Usne cold eyes se dekha aur file phek di — 'Ghar girvi rakhne ke liye sign karo, tab sochu ga.' Aur tabhi darwaza khula aur wahi purana dushman andar aa gaya.",
+      "Part 6: Dushman ne aate hi kaha, 'Karan, is parivaar ko bachane ki koshish mat karo, inhi logon ne tumhare baap ko dhokha diya tha.' Karan ki aakhon mein aag jal uthi. Usne turant file band ki aur Mr. Singhal ki taraf dekha — 'Kya yeh sach hai?' Mr. Singhal ka rang peela pad gaya aur unke haath se pen gir gaya. Karan ne security ko ishara kiya aur bola, 'Inhe bahar fenk do, aur poora empire aaj hi mere naam transfer kar do.'"
+    ],
+    "totalParts": 6,
+    "part": 1,
+    "soFar": "Part 1 mein Singhal parivaar (Mr. Singhal aur Shalini) ne breakfast table par ghar-jamai Karan ki buri tarah beizzati ki, uske munh par chai fenki aur diamond ring phenk kar bijli ka bill chukane ko kaha. Karan ne chupchaap sab sah liya aur apna black card table par rakha. Tabhi uske phone par 500 crores ki acquisition deal final hone ka message aaya, jisse yeh saaf ho gaya ki Karan koi aam ghar-jamai nahi balki ek secret billionaire investor hai jo abhi apna asli roop chhupa raha hai.",
+    "cliffhanger": "Karan ke phone par message flash hota hai: 'Sir, 500 crores ki Singhal Industries acquisition deal final ho chuki hai.' Aur Karan ek rahasyamayi muskaan ke saath screen off kar deta hai."
+  },
   "completed": [
     {
       "slug": "secret-ceo-ka-driver",
