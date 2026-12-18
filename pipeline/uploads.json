@@ -10212,5 +10212,60 @@
     "publishAt": null,
     "title": "SubhanAllahi wa bihamdihi — 100-Count Dhikr | NooraniVerse #Shorts",
     "at": "2026-12-17T07:33:30.593Z"
+  },
+  {
+    "base": "2026-12-18-deepseek-v4-1-flash-analysis",
+    "channel": "the-inference",
+    "kind": "long",
+    "videoId": "VodpV0kpXdU",
+    "url": "https://youtu.be/VodpV0kpXdU",
+    "privacy": "scheduled",
+    "publishAt": "2026-12-18T18:00:00Z",
+    "title": "DeepSeek V4.1 Flash: The Low-Cost AI Breakthrough Shaking Up Big Tech",
+    "at": "2026-12-18T06:10:27.128Z"
+  },
+  {
+    "base": "2026-12-18-current-affairs-quiz-1",
+    "channel": "current-affairs",
+    "kind": "short",
+    "videoId": "Q5KWcF7zo5I",
+    "url": "https://youtu.be/Q5KWcF7zo5I",
+    "privacy": "scheduled",
+    "publishAt": "2026-12-18T06:30:00Z",
+    "title": "Daily Current Affairs Quiz - December 18, 2026 | GK MCQs for UPSC SSC Banking #Shorts",
+    "at": "2026-12-18T06:27:28.237Z"
+  },
+  {
+    "base": "2026-12-18-current-affairs-quiz-2",
+    "channel": "current-affairs",
+    "kind": "short",
+    "videoId": "cceNC_LKbsA",
+    "url": "https://youtu.be/cceNC_LKbsA",
+    "privacy": "scheduled",
+    "publishAt": "2026-12-18T09:30:00Z",
+    "title": "Daily Current Affairs Quiz - December 18, 2026 | GK MCQs for UPSC SSC Banking #Shorts",
+    "at": "2026-12-18T06:27:35.612Z"
+  },
+  {
+    "base": "2026-12-18-current-affairs-quiz-3",
+    "channel": "current-affairs",
+    "kind": "short",
+    "videoId": "9U8bSpKfeSo",
+    "url": "https://youtu.be/9U8bSpKfeSo",
+    "privacy": "scheduled",
+    "publishAt": "2026-12-18T12:30:00Z",
+    "title": "Daily Current Affairs Quiz - December 18, 2026 | GK MCQs for UPSC SSC Banking #Shorts",
+    "at": "2026-12-18T06:27:42.558Z"
+  },
+  {
+    "base": "2026-12-18-current-affairs-quiz-4",
+    "channel": "current-affairs",
+    "kind": "short",
+    "videoId": "uKJavZqrYc4",
+    "url": "https://youtu.be/uKJavZqrYc4",
+    "privacy": "scheduled",
+    "publishAt": "2026-12-18T15:30:00Z",
+    "title": "Daily Current Affairs Quiz - December 18, 2026 | GK MCQs for UPSC SSC Banking #Shorts",
+    "at": "2026-12-18T06:27:49.683Z"
   }
 ]
