@@ -1,23 +1,5 @@
 {
-  "current": {
-    "slug": "chai-wala-crorepati",
-    "title": "Chai Wala Crorepati",
-    "trope": "secretrich",
-    "logline": "She thinks her campus fiancé is a broke tea-stall owner she can dump for the elite tech heir. She has no idea he owns the tech empire she's begging to work for.",
-    "characters": "Kabir: Secret billionaire CEO living as a humble tea vendor to study real consumer behavior; wants loyal love. Tanya: Arrogant corporate climber; wants ultimate status. Sameer: Rich brat and VP; wants to destroy Kabir.",
-    "arc": [
-      "Part 1: College canteen ki bheed mein, Tanya ne Kabir ke haath se chai ka cup zameen par gira diya. 'Ek aam chai wale ki aukaat kya hai jo mujhse pyaar kare?' usne poore campus ke saamne Kabir ka phone tod diya. Sab hans pade. Lekin Kabir ki jeb mein jo phone tha, usse is desh ki sabse badi multinational company ka server control hota hai — aur kal subah Kabir wahi aane wala hai jahan Tanya interview dene wali hai.",
-      "Part 2: Interview room ka glass door khula. Tanya andar aayi, file pakde hue. Samne wahi ladka baitha tha — Kabir — jisne kal usse chai girne par beizzati jheli thi. Tanya ka chehra peela pad gaya. 'Tum... tum yahan cleaning staff ho?' Tanya ne hasne ki koshish ki. Kabir ne apni table par rakhi gold nameplate ghumayi jis par likha tha: Kabir Singhania, Founder & CEO. Tanya ke haath se file gir gayi.",
-      "Part 3: Tanya ka hath kaanp raha tha jab usne Kabir ke samne contract rakha. Sameer, jo company ka VP hai aur Tanya ka naya sugar-date hai, andar ghusa. 'Yeh ganda chai wala yahan kya kar raha hai? Isko bahar phenko!' Samne chillaya. Kabir apni kursi se utha, button band kiya, aur dheere se bola, 'Security, in dono ko gate ke bahar rasta dikhao.' Tanya ki aankhon mein aansu aa gaye jab usne pehli baar samjha ki wo kisse panga le chuki hai.",
-      "Part 4: Raat ke 2 baje, Tanya Kabir ke ghar ke bahar bheeg rahi thi, bheekh maang rahi thi job bachane ke liye. 'Kabir, please mujhe maaf kar do! Mujhe nahi pata tha!' Kabir apni gaddi ke tinted shishe se use dekh raha tha. Usne glass niche kiya aur bola, 'Jab tumne meri chai ki tapri tod kar mujhe dhakka diya tha, tab maafi nahi maangi thi.' Ek second ruka, 'Kal board meeting mein announce hoga ki is company ki nayi CEO... meri maid banegi.'",
-      "Part 5: Boardroom khacha-khach bhara tha. Tanya ko ek choti si plastic ki stool par baithaya gaya. Samne Kabir aur board members baithe the. Samne ne aakar Tanya ke muh par coffee phenk di. 'Yeh hai tumhari aukaat! Ek bhikari ki rakhel!' Tanya sisak rahi thi. Tabhi Kabir ne table par zorse haath maara, 'Bas! Samne, apne shares surrender karo — kyunki is company ke 51% shares ab is ladki ke naam nahi... mere naam hain, aur main isse aaj hi shaadi kar raha hoon.'",
-      "Part 6: Shaadi ke mandap par, Tanya laal jode mein baithi thi, haathon mein mehendi thi. Kabir ghodi chadh kar nahi, apni personal helicopter se aaya. Tanya ki maa ne khushi se Kabir ke paas jakar kaha, 'Beta, humein pata tha tum ameer ho!' Kabir ne apni sherwani ka button khola, ek sard muskaan ke saath bola, 'Main ameer hoon, par aapki beti ke liye abhi bhi wahi chai wala hoon jo sadak par bhikari lagta tha.' Usne Tanya ka haath pakda aur mandap se bahar khinch liya — 'Ab chalo, hamari pehli raat shuru hoti hai.' Darwaza dhak se band hua."
-    ],
-    "totalParts": 6,
-    "part": 5,
-    "soFar": "Kabir jo ek secret billionaire CEO hai aur chai wale ke roop mein rehta tha, usse Tanya ne badtameezi ki thi. Singhania Tech ke interview mein Tanya ko pata chala ki Kabir hi malik hai. Sameer ke sath milkar usne fir attitude dikhaya jiske baad Kabir ne dono ko nikal diya. Raat ko bheekh maangne par Kabir ne Tanya ko maid banane ka ailaan kiya. Part 5 mein, boardroom mein Tanya ko maid ki tarah pesh kiya gaya, Sameer ne uske munh par coffee phenki, aur Kabir ne achanak Tanya se wahin office mein shaadi karne ka ailaan kar diya, jab tak ki ek naya shaks aakar rukaawat nahi ban gaya.",
-    "cliffhanger": "Jaise hi Kabir ne Tanya ki maang mein sindoor dalne ki koshish ki, ek anjaan aadmi ne darwaza tod kar chillaya — 'Ruko! Yeh shaadi nahi ho sakti!'"
-  },
+  "current": null,
   "completed": [
     {
       "slug": "secret-ceo-ka-driver",
@@ -107,6 +89,12 @@
       "slug": "ghar-jamai-ka-asli-roop",
       "title": "Ghar Jamai Ka Asli Roop",
       "trope": "underestimated",
+      "parts": 6
+    },
+    {
+      "slug": "chai-wala-crorepati",
+      "title": "Chai Wala Crorepati",
+      "trope": "secretrich",
       "parts": 6
     }
   ]
