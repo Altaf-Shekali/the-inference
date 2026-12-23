@@ -1,5 +1,23 @@
 {
-  "current": null,
+  "current": {
+    "slug": "raakh-se-utha-raja",
+    "title": "Raakh Se Utha Raja",
+    "trope": "revenge",
+    "logline": "A brutally betrayed mechanic left to burn inside a garage returns three years later as the mysterious billionaire owner of the city's largest auto-empire. Now, he is systematically stripping away the wealth and pride of the family who tried to murder him.",
+    "characters": "Kabir (The betrayed mechanic turned billionaire, secret: he survived the fire with a bionic arm and a new identity, want: absolute ruin of the Gupta family). Natasha (The unfaithful ex-wife who plotted his murder for insurance money, want: to secure her place in high society). Harsh (Natasha's current billionaire husband and Kabir's former step-brother, want: to crush the new mystery rival buying out his company).",
+    "arc": [
+      "Part 1: Five-star hotel ki grand party mein, Natasha aur Harsh apni nayi sports car launch kar rahe hain. Wahan ek gande se mechanic kapdo mein ladka aata hai aur wine ka glass Harsh ke suit par gira deta hai. Harsh gusse mein chillata hai, 'Aukat kya hai teri?' Wahi ladka apna chashma utarta hai — Kabir! Natasha ka chehra safed pad jata hai kyunki usne hi teen saal pehle Kabir ko zinda jalane ki koshish ki thi. Cliffhanger: Kabir Natasha ke kaan mein dheere se kehta hai, 'Welcome back bolne nahi aayi, biwi?'",
+      "Part 2: Gupta Mansion mein dahshat fail jaati hai. Harsh apne business partners ko emergency meeting mein bulata hai kyunki kisi 'Phantom' naam ke investor ne unke poore stock ko overnight buy kar liya hai. Meeting room ka darwaza khulta hai aur Kabir suit-boot mein andar aata hai — poori company ka naya majority shareholder bankar. Natasha panic attack ke kareeb hai. Cliffhanger: Kabir table par ek jala hua wrench fekta hai aur kehta hai, 'Pehchana? Wahi wrench hai jisne meri jaan lene ki koshish ki thi... aaj yeh tumhari company ka aakhri screw khulega.'",
+      "Part 3: Natasha Kabir ko apas mein milne ke liye ek sunehre restaurant mein bulati hai. Woh gidgidaati hai, 'Kabir mujhe maaf kar do, Harsh ne mujhe majboor kiya tha.' Kabir uske saamne ek glass rakhta hai aur kehta hai, 'Peelo, jaise tumne mujhe woh zeher pilaaya tha.' Natasha kaanpne lagti hai. Tabhi wahan Harsh aa jata hai aur Kabir par haath uthane ki koshish karta hai. Cliffhanger: Kabir Harsh ki kalaai ko hawa mein hi pakad leta hai — itni taaqat se ki Harsh ki cheekh nikal jaati hai, aur Kabir ke bionic haath ki metallic clank poore restaurant mein goonjti hai.",
+      "Part 4: Harsh ka poora empire collapse hone ki kahaar par hai. Banks ne loan cancel kar diya hai kyunki Kabir ne saare debts khareed liye hain. Harsh aur Natasha sadak par aane wale hain. Harsh apni aakhri ijjat bachane ke liye ek press conference bulata hai jahan wo Kabir par illegal extortion ka jhootha ilzaam lagata hai. Lekin screen par police nahi, balki ek purana CCTV footage chalne lagta hai. Cliffhanger: Screen par saaf dikh raha hai ki teen saal pehle Natasha aur Harsh milkar Kabir ko garage mein band karke aag laga rahe hain. Poori media shock mein hai.",
+      "Part 5: Arrest warrant se bachne ke liye Harsh aur Natasha bhaag kar usi puraane jaley hue garage mein pahunchte hain jahan unhone Kabir ko mara tha. Wahan andhera hai. Achanak light jalti hai aur Kabir beech mein khada milta hai, haath mein wahi purana petrol can lekar. Natasha roote hue pairon mein gir padti hai. Harsh ek chaku nikal kar Kabir par pounce karta hai. Cliffhanger: Kabir bina hile ek hi jhatke mein Harsh ko diwar par patak deta hai aur kehta hai, 'Aag se khelne ka shauk tha na? Aaj tum dono ko jalne ki baari hai.'",
+      "Part 6: Garage ke baahar police aur fire brigades ki gaadiyan khadi hain. Kabir chalte hue baahar nikalta hai, uske peeche garage dhuan-dhuan ho raha hai. Harsh aur Natasha andar qaid hain, rote hue apne anjaam ka intezaar kar rahe hain. Media Kabir ko gher leti hai, 'Aap kaun hain Sir?' Kabir apni jacket ka collar theek karta hai, camera ki taraf dekhta hai aur muskurata hai. Cliffhanger: Kabir apna phone uthata hai, screen par 'Gupta Industries Liquidated' ka message chamakta hai, aur wo kehta hai, 'Khel khatam. Abhi toh sirf trailer tha.'"
+    ],
+    "totalParts": 6,
+    "part": 1,
+    "soFar": "Part 1 mein, sheher ki sabse badi party mein Natasha aur Harsh apni nayi sports car launch kar rahe hain. Wahan Kabir ek gande mechanic ke bhes mein aata hai aur Harsh ke suit par wine gira deta hai. Jab Harsh gusse mein use bhikari kehta hai, Kabir apna chashma utarta hai aur Natasha ke saamne apna asli roop laata hai — wahi pati jise usne teen saal pehle maut ke liye chhod diya tha. Kabir Natasha ke kaan mein kehta hai ki kya woh welcome back bolne nahi aayegi.",
+    "cliffhanger": "Kabir ne Natasha ke kaan mein dheere se kaha, 'Welcome back bolne nahi aayi, biwi?' aur Natasha ka chehra khauf se safed pad gaya."
+  },
   "completed": [
     {
       "slug": "secret-ceo-ka-driver",
